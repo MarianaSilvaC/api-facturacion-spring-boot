@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "API de Facturación (Reto Spring Boot)",
+    "description": "Pruebas manuales del API de facturación: salud del servicio, autenticación JWT, v1 síncrona y v2 asíncrona.\n\nUso:\n1. Ajusta la variable `baseUrl` si tu servicio corre en otro puerto.\n2. Ejecuta primero «Autenticar»: el token se guarda solo en la variable `token`.\n3. «v2 · Crear factura» guarda el id en `idFactura` para la consulta.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "token", "value": "" },
+    { "key": "idFactura", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Públicos (sin token)",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Autenticar (developer/12345)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Regresa 200 y un token', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('token', pm.response.text().trim());",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"developer\",\n    \"contraseña\": \"12345\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/autenticar"
+          }
+        },
+        {
+          "name": "Autenticar con contraseña incorrecta",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuario\": \"developer\",\n    \"contraseña\": \"incorrecta\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/autenticar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v1 (síncrona)",
+      "item": [
+        {
+          "name": "v1 · Generar factura",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": \"egarza\",\n    \"direccionCliente\": {\n        \"pais\": \"MX\",\n        \"estado\": \"NUEVO LEON\",\n        \"municipio\": \"MONTERREY\",\n        \"ciudad\": \"MONTERREY\",\n        \"calle\": \"Eugenio Garza Sada\",\n        \"numero\": \"2501 Sur\",\n        \"telefono\": \"81 8358 2000\",\n        \"codigoPostal\": \"64700\"\n    },\n    \"articulos\": [\n        {\n            \"producto\": \"PANTALON\",\n            \"cantidad\": 2,\n            \"precioUnitario\": 4.55\n        },\n        {\n            \"producto\": \"CAMISA\",\n            \"cantidad\": 3,\n            \"precioUnitario\": 7.88\n        }\n    ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v1/factura"
+          }
+        },
+        {
+          "name": "v1 · Generar factura SIN token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": \"egarza\",\n    \"articulos\": [\n        {\n            \"producto\": \"PANTALON\",\n            \"cantidad\": 2,\n            \"precioUnitario\": 4.55\n        }\n    ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v1/factura"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 (asíncrona)",
+      "item": [
+        {
+          "name": "v2 · Crear factura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const location = pm.response.headers.get('Location');",
+                  "let id = '';",
+                  "if (location) {",
+                  "    id = location.split('/').pop();",
+                  "} else {",
+                  "    id = pm.response.text().trim();",
+                  "}",
+                  "if (id) {",
+                  "    pm.collectionVariables.set('idFactura', id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cliente\": \"egarza\",\n    \"direccionCliente\": {\n        \"pais\": \"MX\",\n        \"estado\": \"NUEVO LEON\",\n        \"municipio\": \"MONTERREY\",\n        \"ciudad\": \"MONTERREY\",\n        \"calle\": \"Eugenio Garza Sada\",\n        \"numero\": \"2501 Sur\",\n        \"telefono\": \"81 8358 2000\",\n        \"codigoPostal\": \"64700\"\n    },\n    \"articulos\": [\n        {\n            \"producto\": \"PANTALON\",\n            \"cantidad\": 2,\n            \"precioUnitario\": 4.55\n        },\n        {\n            \"producto\": \"CAMISA\",\n            \"cantidad\": 3,\n            \"precioUnitario\": 7.88\n        }\n    ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/v2/factura"
+          }
+        },
+        {
+          "name": "v2 · Consultar factura",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v2/factura/{{idFactura}}"
+          }
+        },
+        {
+          "name": "v2 · Consultar factura inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/v2/factura/999"
+          }
+        }
+      ]
+    }
+  ]
+}
