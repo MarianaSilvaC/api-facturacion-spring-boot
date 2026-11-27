@@ -91,6 +91,28 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- Expone la ruta del jar de Mockito en la propiedad ${org.mockito:mockito-core:jar}. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Carga Mockito como agente de Java desde el inicio, como recomienda su documentación
+			     para Java 21+, en lugar de que se adjunte en tiempo de ejecución con advertencias.
+			     -Xshare:off evita el aviso de la JVM sobre el uso compartido de clases (CDS) en las pruebas. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 
