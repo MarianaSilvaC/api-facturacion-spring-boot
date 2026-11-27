@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Ejecución con los scripts de bin/ ###
+# Bitácoras y archivo con el PID del servicio: se generan en cada equipo y no deben versionarse.
+logs/
+*.log
+*.pid
+
+### Claude Code ###
+.claude/

@@ -1,2 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# Los scripts de bin/ conservan el final de línea que exige cada sistema operativo:
+# LF para bash (con CRLF fallan en Linux) y CRLF para PowerShell.
+*.sh text eol=lf
+*.ps1 text eol=crlf
